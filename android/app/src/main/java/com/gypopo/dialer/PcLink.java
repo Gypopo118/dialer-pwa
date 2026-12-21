@@ -26,9 +26,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Связь с админкой HR-портала: «номер с компьютера → набор на этом телефоне».
+ * Связь с админкой HR-портала: «номер из анкеты → набор на этом телефоне».
+ * Телефон привязывается к учётной записи админки (у пользователя один телефон).
  *
- * Привязка: QR в админке → страница портала → jhtdialer://pair?code=…&host=…
+ * Привязка: QR в профиле админки или у номера → страница портала → jhtdialer://pair?code=…&host=…
  * → сюда. Отправляем код, токен Firebase и имя телефона, получаем ключ
  * устройства (jhd_…). Ключ хранится в приватных настройках приложения и
  * не попадает в WebView.
@@ -97,7 +98,7 @@ final class PcLink {
             body.put("fcm_token", fcmToken);
             body.put("app_version", appVersion(app));
 
-            // Тот же сайт — переиспользуем ключ: один телефон для нескольких компьютеров.
+            // Тот же сайт — переиспользуем ключ: повторная привязка или переход к другой учётной записи.
             String token = host.equals(prefs(app).getString(KEY_HOST, null)) ? prefs(app).getString(KEY_TOKEN, null) : null;
 
             Response r = request("POST", "https://" + host + "/api/dialer/v1/pair", token, body);
@@ -116,8 +117,8 @@ final class PcLink {
             if (!newToken.isEmpty()) e.putString(KEY_TOKEN, newToken);
             e.apply();
 
-            String computer = json.optString("computer", "");
-            toast(app, computer.isEmpty() ? "Телефон привязан к компьютеру." : "Готово: привязан к «" + computer + "».");
+            String account = json.optString("account", "");
+            toast(app, account.isEmpty() ? "Готово: телефон привязан к админке." : "Готово: телефон привязан к учётной записи «" + account + "».");
         } catch (Exception ex) {
             Log.w(TAG, "pair failed", ex);
             toast(app, "Нет связи с " + host + ". Проверьте интернет и повторите.");
