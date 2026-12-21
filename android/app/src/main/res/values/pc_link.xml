@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Сайты, к которым Звонилку можно привязать по QR (только HTTPS).
+         Другой адрес админки — добавить сюда и пересобрать APK. -->
+    <string-array name="pc_link_hosts" translatable="false">
+        <item>job.hi-tech.md</item>
+        <item>www.job.hi-tech.md</item>
+    </string-array>
+</resources>

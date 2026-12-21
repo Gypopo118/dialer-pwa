@@ -41,6 +41,20 @@ jobs:
           npm ci
           npm run build
 
+      # Firebase для пушей «набрать номер» из админки. Содержимое
+      # google-services.json — в секрете репозитория GOOGLE_SERVICES_JSON.
+      # Без секрета APK собирается, но номера с компьютера не приходят.
+      - name: Firebase config
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+            echo "Firebase: google-services.json подключён"
+          else
+            echo "::warning::Нет секрета GOOGLE_SERVICES_JSON: сборка без пушей с компьютера"
+          fi
+
       - name: Assemble debug APK
         run: |
           chmod +x android/gradlew

@@ -39,7 +39,23 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="tel" />
             </intent-filter>
+            <!-- Привязка к компьютеру: QR в админке → jhtdialer://pair?code=…&host=… -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="jhtdialer" android:host="pair" />
+            </intent-filter>
         </activity>
+
+        <!-- Пуш «набрать номер» из админки (Firebase Cloud Messaging) -->
+        <service
+            android:name=".DialerPushService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
 
         <!-- Экран и управление звонками: система отдаёт звонки сюда,
              когда приложение назначено диалером по умолчанию -->

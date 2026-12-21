@@ -152,6 +152,14 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void handleDialIntent(Intent intent) {
+        // Ссылка привязки к компьютеру из QR админки. После обработки
+        // гасим intent, чтобы пересоздание activity не привязывало повторно.
+        if (intent != null && PcLink.isPairUri(intent.getData())) {
+            PcLink.startPairing(this, intent.getData());
+            intent.setData(null);
+            intent.setAction(Intent.ACTION_MAIN);
+            return;
+        }
         String number = DialerTelecomPlugin.extractNumberFromIntent(intent);
         if (number != null) {
             DialerTelecomPlugin.setPendingDialNumber(number);
